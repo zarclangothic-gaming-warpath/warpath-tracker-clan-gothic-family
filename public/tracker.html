@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>⚔️ Warpath Conquest Tracker - GOTH Family</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f1419;
+            color: #e8eef7;
+        }
+        
+        body {
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1f26 0%, #252d38 100%);
+            background-image: url('/Clan Gothic Header.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            padding: 24px 20px;
+            border-radius: 8px;
+            border-bottom: 1px solid #3a4452;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 31, 38, 0.7);
+            backdrop-filter: blur(2px);
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .header p {
+            font-size: 14px;
+            color: #b0b8c1;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #3a4452;
+            padding-bottom: 12px;
+            align-items: center;
+        }
+        
+        .nav-tabs button {
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #b0b8c1;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-tabs button.active {
+            background: #3b82f6;
+            color: #fff;
+        }
+        
+        .nav-tabs button:hover:not(.active) {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .theme-toggle {
+            margin-left: auto;
+            background: #1a1f26;
+            border: 1px solid #3a4452;
+        }
+        
+        .theme-toggle:hover {
+            background: #3b82f6;
+            color: #fff;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: end;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .control-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #b0b8c1;
+            margin-bottom: 6px;
+        }
+        
+        .control-group input,
+        .control-group select {
+            padding: 10px 12px;
+            background: #1a1f26;
+            border: 1.5px solid #3a4452;
+            border-radius: 6px;
+            color: #e8eef7;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .control-group input:focus,
+        .control-group select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+        
+        .quick-range {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-top: 16px;
+        }
+        
+        .quick-range-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #b0b8c1;
+        }
+        
+        .btn-range, .btn-time {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1.5px solid #3a4452;
+            background: transparent;
+            color: #b0b8c1;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-range.active, .btn-time.active {
+            border-color: #3b82f6;
+            background: #3b82f6;
+            color: #fff;
+        }
+        
+        .btn-run {
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+            color: #fff;
+            border: 0;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-run:hover:not(:disabled) {
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn-run:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            border: 1.5px solid #3a4452;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #1a1f26;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            padding: 10px 12px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+        }
+        
+        .card-body {
+            padding: 10px 12px;
+            color: #e8eef7;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1.5px solid #3a4452;
+            border-radius: 8px;
+            background: #0f1419;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        thead th {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 100%);
+            border-bottom: 1px solid #3a4452;
+            font-weight: 700;
+            color: #e8eef7;
+            text-align: left;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        thead th:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.15) 100%);
+        }
+        
+        tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #3a4452;
+            color: #e8eef7;
+        }
+        
+        tbody tr:nth-child(even) {
+            background: #1a1f26;
+        }
+        
+        tbody tr:hover {
+            background-color: rgba(59, 130, 246, 0.15);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: 30px;
+            border: 1.5px solid #3a4452;
+            border-radius: 8px;
+            padding: 15px;
+            background: #1a1f26;
+        }
+        
+        .player-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box {
+            border: 1.5px solid #3a4452;
+            border-radius: 8px;
+            padding: 12px;
+            background: #1a1f26;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #8b92a8;
+            margin-bottom: 6px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #60a5fa;
+        }
+        
+        .log-section {
+            margin-top: 20px;
+        }
+        
+        .btn-log {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 0;
+            background: #1a1f26;
+            color: #b0b8c1;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-log:hover {
+            background: #3b82f6;
+            color: #fff;
+        }
+        
+        .log-output {
+            margin-top: 12px;
+            border: 1.5px solid #3a4452;
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 200px;
+            overflow: auto;
+            font-size: 12px;
+            color: #b0b8c1;
+            background: #1a1f26;
+        }
+        
+        .log-item {
+            padding: 4px 0;
+            border-bottom: 1px solid #3a4452;
+        }
+        
+        .error-message {
+            background: #ef4444;
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        
+        .section-title {
+            color: #e8eef7;
+            margin: 20px 0 10px 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>⚔️ Warpath Conquest Tracker - Clan Gothic Family</h1>
+                <p>Alliance IDs: 57021 (Clan_GothicGOTH), 783335 (ManUtd.MU), 2240932 (Warlords&KnightsWRK)</p>
+            </div>
+        </div>
+        
+        <div class="nav-tabs">
+            <button data-tab="conquest" class="active">📊 Conquest Report</button>
+            <button data-tab="player">👤 Player Tracker</button>
+            <button id="themeToggle" class="theme-toggle">🌙 Dark</button>
+        </div>
+        
+        <div id="error-container"></div>
+        
+        <!-- ===== CONQUEST TAB ===== -->
+        <div id="conquest" class="tab-content active">
+            <div class="controls">
+                <div class="control-group">
+                    <label>⚔️ Allianz</label>
+                    <select id="allianceSelect">
+                        <option value="57021">Clan_GothicGOTH (57021)</option>
+                        <option value="783335">ManUtd.MU (783335)</option>
+                        <option value="2240932">Warlords&Knights (2240932)</option>
+                        <option value="all">All Alliances</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>📍 Start Date</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="control-group">
+                    <label>📍 End Date</label>
+                    <input type="date" id="endDate">
+                </div>
+                <input type="text" id="searchBox" placeholder="🔍 Search" style="width: 100px;">
+                <select id="rowsSelect" style="width: 80px;">
+                    <option>100</option>
+                    <option>500</option>
+                </select>
+            </div>
+            
+            <div class="quick-range">
+                <span class="quick-range-label">Quick Ranges:</span>
+                <button class="btn-range active" data-days="-13">📅 2 weeks</button>
+                <button class="btn-range" data-days="-89">📅 3 months</button>
+                <button class="btn-range" data-days="-179">📅 6 months</button>
+                <button class="btn-run" id="runBtn" style="margin-left: auto;">▶ Run Report</button>
+            </div>
+            
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-header">📊 Avg Kills</div>
+                    <div class="card-body" id="card-kills">-</div>
+                </div>
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);">💀 Avg Deaths</div>
+                    <div class="card-body" id="card-deaths">-</div>
+                </div>
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">⭐ Avg Score</div>
+                    <div class="card-body" id="card-score">-</div>
+                </div>
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">🌾 Avg Farm</div>
+                    <div class="card-body" id="card-farm">-</div>
+                </div>
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);">ATP</div>
+                    <div class="card-body" id="card-atp">-</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Players</div>
+                    <div class="card-body" id="card-count">0</div>
+                </div>
+            </div>
+            
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Kills</th>
+                            <th>Deaths</th>
+                            <th>ATP</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="6" style="text-align: center; padding: 20px;">No data loaded. Click "Run Report" to fetch data.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ===== PLAYER TAB ===== -->
+        <div id="player" class="tab-content">
+            <div class="controls">
+                <div class="control-group">
+                    <label>🎯 Player ID</label>
+                    <input type="text" id="playerIdInput" placeholder="Enter Player ID" style="width: 150px;">
+                </div>
+                <div class="control-group">
+                    <label>📅 Days Back</label>
+                    <input type="number" id="daysBackInput" value="365" min="1" max="730" style="width: 100px;">
+                </div>
+                <button class="btn-run" id="loadPlayerBtn" style="margin-top: 20px;">▶ Load Player</button>
+            </div>
+            
+            <div id="playerInfo" class="player-info" style="display: none;">
+                <div class="info-box">
+                    <div class="info-label">👤 Name</div>
+                    <div class="info-value" id="playerName">-</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">⚔️ Alliance</div>
+                    <div class="info-value" id="playerAlliance">-</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">🗡️ Total Kills</div>
+                    <div class="info-value" id="playerKills">-</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">💀 Total Deaths</div>
+                    <div class="info-value" id="playerDeaths">-</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">📊 K/D Ratio</div>
+                    <div class="info-value" id="playerKD">-</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">⚡ ATP</div>
+                    <div class="info-value" id="playerATP">-</div>
+                </div>
+            </div>
+            
+            <div id="chartsContainer" style="display: none;">
+                <h2 class="section-title">Last 3 Conquests</h2>
+                <div id="conquestCharts"></div>
+                
+                <h2 class="section-title">365-Day History</h2>
+                <div class="chart-container">
+                    <canvas id="historyChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="log-section">
+            <button class="btn-log" id="logToggle">🔎 Show Log</button>
+            <div class="log-output" id="logOutput" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = "https://blngwrs244.execute-api.us-east-1.amazonaws.com/dev";
+        
+        // ===== UTILITIES =====
+        function today() {
+            const d = new Date();
+            return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+        }
+        
+        function addDays(date, n) {
+            const d = new Date(date);
+            d.setUTCDate(d.getUTCDate() + n);
+            return d;
+        }
+        
+        function formatDate(d) {
+            const y = d.getUTCFullYear();
+            const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(d.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+        
+        function fmtInt(n) {
+            return n == null ? "—" : Math.round(n).toLocaleString();
+        }
+        
+        function fmtM(n) {
+            if (n == null) return "—";
+            if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+            if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+            return fmtInt(n);
+        }
+        
+        // ===== STATE =====
+        const state = {
+            startDate: addDays(today(), -13),
+            endDate: today(),
+            selectedAlliances: [57021, 783335, 2240932],
+            logs: [],
+            isDarkMode: true,
+            chartInstances: []
+        };
+        
+        // ===== UI ELEMENTS =====
+        const allianceSelect = document.getElementById('allianceSelect');
+        const startInput = document.getElementById('startDate');
+        const endInput = document.getElementById('endDate');
+        const runBtn = document.getElementById('runBtn');
+        const logToggle = document.getElementById('logToggle');
+        const logOutput = document.getElementById('logOutput');
+        const errorContainer = document.getElementById('error-container');
+        const themeToggle = document.getElementById('themeToggle');
+        const playerIdInput = document.getElementById('playerIdInput');
+        const daysBackInput = document.getElementById('daysBackInput');
+        const loadPlayerBtn = document.getElementById('loadPlayerBtn');
+        const playerInfoDiv = document.getElementById('playerInfo');
+        const chartsContainer = document.getElementById('chartsContainer');
+        
+        // ===== LOGGING =====
+        function addLog(msg) {
+            const ts = new Date().toLocaleTimeString();
+            state.logs.unshift(`[${ts}] ${msg}`);
+            if (state.logs.length > 100) state.logs.pop();
+            logOutput.innerHTML = state.logs.map(log => `<div class="log-item">${log}</div>`).join('');
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+        
+        // ===== TAB NAVIGATION =====
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabName = this.dataset.tab;
+                document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+                addLog(`→ ${tabName === 'conquest' ? 'Conquest Report' : 'Player Tracker'}`);
+            });
+        });
+        
+        // ===== ALLIANCE SELECTOR =====
+        allianceSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'all') {
+                state.selectedAlliances = [57021, 783335, 2240932];
+                addLog('✓ All Alliances selected');
+            } else {
+                const id = parseInt(e.target.value);
+                state.selectedAlliances = [id];
+                const names = { 57021: 'Clan_GothicGOTH', 783335: 'ManUtd.MU', 2240932: 'Warlords&KnightsWRK' };
+                addLog(`✓ ${names[id]} (${id})`);
+            }
+        });
+        
+        // ===== DATE INPUTS =====
+        startInput.value = formatDate(state.startDate);
+        endInput.value = formatDate(state.endDate);
+        
+        startInput.addEventListener('change', (e) => {
+            state.startDate = new Date(e.target.value + 'T00:00:00Z');
+        });
+        
+        endInput.addEventListener('change', (e) => {
+            state.endDate = new Date(e.target.value + 'T00:00:00Z');
+        });
+        
+        // ===== QUICK RANGES =====
+        document.querySelectorAll('.btn-range').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const days = parseInt(this.dataset.days);
+                const t = today();
+                state.startDate = addDays(t, days);
+                state.endDate = t;
+                startInput.value = formatDate(state.startDate);
+                endInput.value = formatDate(state.endDate);
+                document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // ===== CONQUEST REPORT =====
+        runBtn.addEventListener('click', fetchConquestReport);
+        
+        async function fetchConquestReport() {
+            if (runBtn.disabled) return;
+            runBtn.disabled = true;
+            runBtn.textContent = '⏳ Running…';
+            errorContainer.innerHTML = '';
+            addLog('🔄 Fetching conquest data...');
+            
+            try {
+                const startStr = formatDate(state.startDate);
+                const endStr = formatDate(state.endDate);
+                const allyStr = state.selectedAlliances.join(',');
+                const url = `${API_BASE}/conquerreport?allyids=${allyStr}&start=${startStr}&end=${endStr}`;
+                
+                addLog(`GET ${url.substring(0, 80)}...`);
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (!res.ok) throw new Error(data.message || 'Request failed');
+                
+                const rows = data.data?.rows || [];
+                const avg = data.data?.averages || {};
+                
+                addLog(`✓ Loaded ${rows.length} players`);
+                
+                document.getElementById('card-kills').textContent = fmtInt(avg.avg_period_kills);
+                document.getElementById('card-deaths').textContent = fmtInt(avg.avg_period_death);
+                document.getElementById('card-score').textContent = fmtM(avg.avg_period_score);
+                document.getElementById('card-farm').textContent = fmtM(avg.avg_period_farm);
+                document.getElementById('card-atp').textContent = fmtM(avg.avg_atp);
+                document.getElementById('card-count').textContent = rows.length;
+                
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = rows.slice(0, 100).map((r, i) => `
+                    <tr>
+                        <td>${r.rank_bp || '—'}</td>
+                        <td>${r.nick || '—'}</td>
+                        <td>${fmtInt(r.period_kills)}</td>
+                        <td>${fmtInt(r.period_death)}</td>
+                        <td>${fmtM(r.end_maxpower)}</td>
+                        <td>${fmtM(r.period_score)}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                errorContainer.innerHTML = `<div class="error-message">❌ ${err.message}</div>`;
+                addLog(`❌ ${err.message}`);
+            } finally {
+                runBtn.disabled = false;
+                runBtn.textContent = '▶ Run Report';
+            }
+        }
+        
+        // ===== PLAYER TRACKER =====
+        loadPlayerBtn.addEventListener('click', fetchPlayerData);
+        
+        async function fetchPlayerData() {
+            const pid = playerIdInput.value.trim();
+            if (!pid) {
+                errorContainer.innerHTML = '<div class="error-message">❌ Enter a Player ID</div>';
+                return;
+            }
+            
+            loadPlayerBtn.disabled = true;
+            loadPlayerBtn.textContent = '⏳ Loading…';
+            errorContainer.innerHTML = '';
+            addLog(`🔍 Loading player ${pid}...`);
+            
+            try {
+                // Clean up old charts
+                state.chartInstances.forEach(c => c.destroy());
+                state.chartInstances = [];
+                
+                const snapRes = await fetch(`${API_BASE}/player/${pid}/latest`);
+                const snap = snapRes.ok ? await snapRes.json() : null;
+                
+                if (!snap) throw new Error('Player not found');
+                
+                addLog(`✓ ${snap.nick} (${snap.alliance_name})`);
+                
+                playerInfoDiv.style.display = 'grid';
+                document.getElementById('playerName').textContent = snap.nick || '—';
+                document.getElementById('playerAlliance').textContent = snap.alliance_name || '—';
+                document.getElementById('playerKills').textContent = fmtInt(snap.total_kills);
+                document.getElementById('playerDeaths').textContent = fmtInt(snap.total_deaths);
+                
+                const kd = snap.total_deaths ? (snap.total_kills / snap.total_deaths).toFixed(2) : snap.total_kills;
+                document.getElementById('playerKD').textContent = kd;
+                document.getElementById('playerATP').textContent = fmtM(snap.atp);
+                
+                // Fetch last 3 conquests
+                const conqRes = await fetch(`${API_BASE}/player/${pid}/last3-conquests`);
+                const conquests = conqRes.ok ? await conqRes.json() : [];
+                
+                chartsContainer.style.display = 'block';
+                const chartsDiv = document.getElementById('conquestCharts');
+                chartsDiv.innerHTML = '';
+                
+                if (conquests.length > 0) {
+                    conquests.slice(0, 3).forEach((conq, idx) => {
+                        const container = document.createElement('div');
+                        container.className = 'chart-container';
+                        container.innerHTML = `<canvas id="chart${idx}"></canvas>`;
+                        chartsDiv.appendChild(container);
+                        
+                        const series = conq.series || [];
+                        const labels = series.map(s => s.date || s.day).slice(-30);
+                        const kills = series.map(s => s.kills || s.day_kills || 0).slice(-30);
+                        const deaths = series.map(s => s.deaths || s.day_deaths || 0).slice(-30);
+                        
+                        const ctx = document.getElementById(`chart${idx}`);
+                        const chart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels,
+                                datasets: [
+                                    { label: 'Kills', data: kills, borderColor: '#1f77b4', tension: 0.2, fill: false, pointRadius: 2 },
+                                    { label: 'Deaths', data: deaths, borderColor: '#d62728', tension: 0.2, fill: false, pointRadius: 2 }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { position: 'top', labels: { color: '#e8eef7' } } },
+                                scales: { y: { ticks: { color: '#b0b8c1' }, grid: { color: '#2d3748' } }, x: { ticks: { color: '#b0b8c1' }, grid: { color: '#2d3748' } } }
+                            }
+                        });
+                        state.chartInstances.push(chart);
+                    });
+                }
+                
+                addLog(`✓ ${conquests.length} conquest records loaded`);
+            } catch (err) {
+                errorContainer.innerHTML = `<div class="error-message">❌ ${err.message}</div>`;
+                addLog(`❌ ${err.message}`);
+            } finally {
+                loadPlayerBtn.disabled = false;
+                loadPlayerBtn.textContent = '▶ Load Player';
+            }
+        }
+        
+        // ===== THEME TOGGLE =====
+        themeToggle.addEventListener('click', () => {
+            state.isDarkMode = !state.isDarkMode;
+            document.body.style.filter = state.isDarkMode ? 'none' : 'invert(1)';
+            themeToggle.textContent = state.isDarkMode ? '🌙 Dark' : '☀️ Light';
+            addLog(state.isDarkMode ? '🌙 Dark Mode' : '☀️ Light Mode');
+        });
+        
+        // ===== LOG TOGGLE =====
+        logToggle.addEventListener('click', () => {
+            if (logOutput.style.display === 'none') {
+                logOutput.style.display = 'block';
+                logToggle.textContent = '🔽 Hide Log';
+            } else {
+                logOutput.style.display = 'none';
+                logToggle.textContent = '🔎 Show Log';
+            }
+        });
+        
+        // ===== INIT =====
+        addLog('✓ Warpath Tracker loaded');
+        addLog(`📍 API: ${API_BASE}`);
+    </script>
+</body>
+</html>
